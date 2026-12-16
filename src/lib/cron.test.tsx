@@ -1152,6 +1152,30 @@ describe('Cron Component - isUnix prop change', () => {
     });
   });
 });
+describe('Cron Component - clearing Hourly minutes with isUnix', () => {
+  it('does not emit malformed or Quartz output when the minutes input is cleared', async () => {
+    const onChange = vi.fn();
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <Cron
+        value="15 0/1 1/1 * *"
+        onChange={onChange}
+        showResultText={false}
+        showResultCron={false}
+        isUnix={true}
+      />,
+    );
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    onChange.mockClear();
+
+    const [, minuteInput] = screen.getAllByRole('spinbutton');
+    fireEvent.change(minuteInput, { target: { value: '' } });
+
+    await waitFor(() => expect(consoleError).toHaveBeenCalled());
+    expect(onChange).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+});
 
 describe('Cron Component - Yearly tab detection', () => {
   it('selects Yearly tab when value has a specific day and specific month', async () => {
