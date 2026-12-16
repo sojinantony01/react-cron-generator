@@ -13,7 +13,9 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: true,
+    open: !process.env.CI,
+    // In CI, listen on all interfaces so wait-on/Cypress can reach the server over IPv4 and IPv6
+    host: process.env.CI ? true : undefined,
   },
   resolve: {
     alias: {
