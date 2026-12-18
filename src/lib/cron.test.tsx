@@ -1152,6 +1152,22 @@ describe('Cron Component - isUnix prop change', () => {
     });
   });
 });
+describe('Cron Component - Custom tab manual entry with isUnix', () => {
+  it('emits the typed 5-field Unix expression unchanged', async () => {
+    const onChange = vi.fn();
+    render(
+      <Cron onChange={onChange} showResultText={false} showResultCron={false} isUnix={true} />,
+    );
+    await userEvent.click(screen.getByLabelText('Select Custom tab'));
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: '*/10 * * * *' } });
+
+    await waitFor(() => {
+      expect(onChange.mock.calls[onChange.mock.calls.length - 1][0]).toBe('*/10 * * * *');
+    });
+  });
+});
+
 describe('Cron Component - clearing Hourly minutes with isUnix', () => {
   it('does not emit malformed or Quartz output when the minutes input is cleared', async () => {
     const onChange = vi.fn();
