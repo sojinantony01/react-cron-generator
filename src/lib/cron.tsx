@@ -101,11 +101,16 @@ const Cron: React.FunctionComponent<CronProp> = (props) => {
       const useUnix = isUnixFormat !== undefined ? isUnixFormat : props.isUnix;
 
       if (useUnix) {
+        // A 5-field value is already Unix (e.g. typed manually in the Custom tab)
+        if (quartzValue.length === 5) {
+          return outputVal;
+        }
         try {
           outputVal = quartzToUnix(outputVal);
         } catch (e) {
           console.error('Error converting Quartz to Unix:', e);
-          return outputVal;
+          // Never leak raw Quartz output in Unix mode
+          return '';
         }
       } else if (props.use6FieldQuartz) {
         // If use6FieldQuartz is enabled, output 6-field (remove year field)
@@ -157,7 +162,10 @@ const Cron: React.FunctionComponent<CronProp> = (props) => {
    */
   const parentChange = useCallback(
     (val: string[]) => {
-      propsRef.current.onChange(convertToOutputFormat(val), getVal(convertToOutputFormat(val)));
+      const output = convertToOutputFormat(val);
+      // Skip incomplete/unconvertible expressions (e.g. cleared input in Unix mode)
+      if (!output) return;
+      propsRef.current.onChange(output, getVal(output));
     },
     [convertToOutputFormat, getVal],
   );
