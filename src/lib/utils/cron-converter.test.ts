@@ -71,6 +71,11 @@ describe('unixToQuartz', () => {
     expect(result.split(' ')[5]).toBe('MON/2');
   });
 
+  it('converts Unix DOW ranges inside a list or with a step', () => {
+    expect(unixToQuartz('0 0 * * 1-3,5').split(' ')[5]).toBe('MON-WED,FRI');
+    expect(unixToQuartz('0 0 * * 1-5/2').split(' ')[5]).toBe('MON-FRI/2');
+  });
+
   it('includes second (0) and year (*) fields in output', () => {
     const result = unixToQuartz('30 4 1 1 *');
     expect(result.startsWith('0 ')).toBe(true);
@@ -154,6 +159,11 @@ describe('quartzToUnix', () => {
   it('converts Quartz DOW step (*/2) to Unix (*/2)', () => {
     const result = quartzToUnix('0 0 0 ? * */2 *');
     expect(result.split(' ')[4]).toBe('*/2');
+  });
+
+  it('converts Quartz DOW ranges inside a list or with a step', () => {
+    expect(quartzToUnix('0 0 0 ? * MON-WED,FRI *').split(' ')[4]).toBe('1-3,5');
+    expect(quartzToUnix('0 0 0 ? * MON-FRI/2 *').split(' ')[4]).toBe('1-5/2');
   });
 
   it('round-trips Unix → Quartz → Unix', () => {
