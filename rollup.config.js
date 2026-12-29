@@ -31,7 +31,7 @@ export default {
     {
       file: packageJson.main,
       format: 'es',
-      sourcemap: true
+      sourcemap: false
     }
   ],
   plugins: [
@@ -43,7 +43,9 @@ export default {
       compilerOptions: {
         declaration: true,
         declarationDir: './build',
-        outDir: './build'
+        outDir: './build',
+        sourceMap: false,
+        declarationMap: false
       }
     }),
     postcss(),
