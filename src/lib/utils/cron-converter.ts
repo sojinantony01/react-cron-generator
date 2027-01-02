@@ -80,16 +80,11 @@ export const quartzToUnix = (quartzCron: string): string => {
  * Convert Unix day of week (0-6 or 0-7, where 0=Sunday) to Quartz format (1-7 or SUN-SAT, where 1=Sunday)
  */
 const convertUnixDayOfWeekToQuartz = (unixDow: string): string => {
-  // Handle ranges and lists
-  if (unixDow.includes('-')) {
-    const parts = unixDow.split('-');
-    return parts.map((p) => convertSingleUnixDayToQuartz(p)).join('-');
-  }
-
+  // Split lists first: their parts can be ranges or steps, e.g. "MON-WED,FRI"
   if (unixDow.includes(',') || unixDow.includes('!')) {
     const separator = unixDow.includes('!') ? '!' : ',';
     const parts = unixDow.split(separator);
-    return parts.map((p) => convertSingleUnixDayToQuartz(p)).join(separator);
+    return parts.map((p) => convertUnixDayOfWeekToQuartz(p)).join(separator);
   }
 
   if (unixDow.includes('/')) {
@@ -98,6 +93,11 @@ const convertUnixDayOfWeekToQuartz = (unixDow: string): string => {
       return `*/${step}`;
     }
     return `${convertUnixDayOfWeekToQuartz(range)}/${step}`;
+  }
+
+  if (unixDow.includes('-')) {
+    const parts = unixDow.split('-');
+    return parts.map((p) => convertSingleUnixDayToQuartz(p)).join('-');
   }
 
   return convertSingleUnixDayToQuartz(unixDow);
@@ -125,16 +125,11 @@ const convertSingleUnixDayToQuartz = (day: string): string => {
  * Convert Quartz day of week (1-7 or SUN-SAT, where 1=Sunday) to Unix format (0-6, where 0=Sunday)
  */
 const convertQuartzDayOfWeekToUnix = (quartzDow: string): string => {
-  // Handle ranges and lists
-  if (quartzDow.includes('-')) {
-    const parts = quartzDow.split('-');
-    return parts.map((p) => convertSingleQuartzDayToUnix(p)).join('-');
-  }
-
+  // Split lists first: their parts can be ranges or steps, e.g. "MON-WED,FRI"
   if (quartzDow.includes(',') || quartzDow.includes('!')) {
     const separator = quartzDow.includes('!') ? '!' : ',';
     const parts = quartzDow.split(separator);
-    return parts.map((p) => convertSingleQuartzDayToUnix(p)).join(',');
+    return parts.map((p) => convertQuartzDayOfWeekToUnix(p)).join(',');
   }
 
   if (quartzDow.includes('/')) {
@@ -143,6 +138,11 @@ const convertQuartzDayOfWeekToUnix = (quartzDow: string): string => {
       return `*/${step}`;
     }
     return `${convertQuartzDayOfWeekToUnix(range)}/${step}`;
+  }
+
+  if (quartzDow.includes('-')) {
+    const parts = quartzDow.split('-');
+    return parts.map((p) => convertSingleQuartzDayToUnix(p)).join('-');
   }
 
   return convertSingleQuartzDayToUnix(quartzDow);
